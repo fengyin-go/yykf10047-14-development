@@ -4,6 +4,7 @@ from __future__ import annotations
 from app.services.base import BaseModuleService
 from app.services.project import ProjectService
 from app.services.protocol import ProtocolService
+from app.services.approval import ApprovalService
 from app.services.reagent import ReagentService
 from app.services.sample import SampleService
 from app.services.observation import ObservationService
@@ -26,6 +27,7 @@ from app.services.review import ReviewService
 SERVICES: dict[str, BaseModuleService] = {
     "project": ProjectService(),
     "protocol": ProtocolService(),
+    "approval": ApprovalService(),
     "reagent": ReagentService(),
     "sample": SampleService(),
     "observation": ObservationService(),

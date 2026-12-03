@@ -16,6 +16,7 @@
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/approval.py  分项批准单的批量建单/分项查询/补办受理接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
 │   ├── app/services/base.py     共享服务骨架
 │   └── app/store.py          内存数据仓库与示例数据
@@ -50,8 +51,9 @@ npm run dev
 
 | 模块 | 目录 | 业务对象 | 主要字段 |
 | --- | --- | --- | --- |
-| 实验项目 | `project` | 实验项目 | 项目名称、立项日期、研究目标 |
-| 实验方案 | `protocol` | 实验方案 | 方案编号、方案版本、适用范围 |
+| 实验项目 | `project` | 实验项目 | 项目编号、项目名称、立项日期、研究目标 |
+| 实验方案 | `protocol` | 实验方案 | 方案编号、方案版本、所属项目、适用范围 |
+| 分项批准单 | `approval` | 分项批准单 | 单据编号、提交人、提交时间、分项列表 |
 | 试剂配制 | `reagent` | 试剂配制 | 试剂名称、配制日期、批次编号 |
 | 样本登记 | `sample` | 样本 | 样本编号、样本类型、采集日期 |
 | 观测记录 | `observation` | 观测记录 | 观测时间、观测指标、测量数值 |
@@ -73,7 +75,15 @@ npm run dev
 
 ## 约定
 
-- 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。
+- 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由；分项批准单另有专用视图`frontend/src/views/ApprovalView.vue`。
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 分项批准单
+
+- `POST /api/approval/batch` 多选方案建单，`items` 为选中的方案 id，批准单位是（项目、方案、版本）。
+- `POST /api/approval/{id}/actions` 动作 `提交批准`：一次提交、分项决定；项目已撤回的未受理项保留待补办，重复提交只认已形成的分项决定。
+- `GET /api/approval/{id}/items?状态=已办|未办` 已办项与未办项分别可查。
+- `POST /api/approval/{id}/items/{分项号}/accept` 退件补办：凭该项目实际签收凭证单独受理原未办项，其他分项回执不重写。
+- 批准结果回写项目方案清单（方案状态、受理凭证、受理时间）；方案 `启用版本` 须核对实际受理凭证与撤回/受理先后时点。

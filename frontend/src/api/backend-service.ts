@@ -1,6 +1,6 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type { ActionResult, ApprovalItemsResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
 
 export { moduleMeta }
 
@@ -66,5 +66,39 @@ export async function downloadEntries(
 export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
+  return await response.json()
+}
+
+export async function createApprovalBatch(
+  values: Record<string, string>,
+  items: number[],
+): Promise<ActionResult> {
+  const response = await request('/api/approval/batch', {
+    method: 'POST',
+    body: JSON.stringify({ values, items }),
+  })
+  return await response.json()
+}
+
+export async function listApprovalItems(
+  formId: number,
+  status?: string,
+): Promise<ApprovalItemsResult> {
+  const query = new URLSearchParams()
+  if (status) query.set('状态', status)
+  const response = await request(`/api/approval/${formId}/items?${query}`)
+  if (!response.ok) throw new Error('批准单分项读取失败')
+  return await response.json()
+}
+
+export async function acceptApprovalItem(
+  formId: number,
+  itemNo: number,
+  voucher: string,
+): Promise<ActionResult> {
+  const response = await request(`/api/approval/${formId}/items/${itemNo}/accept`, {
+    method: 'POST',
+    body: JSON.stringify({ voucher }),
+  })
   return await response.json()
 }

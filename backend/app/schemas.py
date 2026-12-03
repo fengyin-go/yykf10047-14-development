@@ -29,3 +29,16 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class ApprovalBatchPayload(BaseModel):
+    """分项批准单登记：多选方案 id 作为分项，一次提交。"""
+
+    values: dict[str, Any] = Field(default_factory=dict)
+    items: list[int] = Field(default_factory=list)
+
+
+class ItemAcceptPayload(BaseModel):
+    """退件补办受理：必须带上该项目的实际签收凭证。"""
+
+    voucher: str = ""

@@ -1,9 +1,15 @@
 """模块服务基类：共享查询、登记、动作和统计骨架，业务差异留在各模块文件。"""
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from app.store import store
+
+
+def now_stamp() -> str:
+    """统一业务时点格式，受理/撤回/启用等先后时点可按字符串直接比对。"""
+    return datetime.now().isoformat(timespec="milliseconds")
 
 
 class BaseModuleService:
